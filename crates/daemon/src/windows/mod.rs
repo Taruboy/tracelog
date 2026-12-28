@@ -3,10 +3,13 @@
 //! 상태는 스레드 로컬에 두고 `with`로만 빌린다. `with` 안에서는 메시지를 처리하게 만드는
 //! 호출(메뉴, 메시지 상자, 트레이 아이콘)을 하면 안 된다. 창 프로시저가 다시 불려 이중으로 빌리게 된다.
 
+mod autostart;
 mod focus;
+mod icon;
 mod input;
 mod keys;
 mod tray;
+mod viewer;
 
 use keys::{KeyFilter, Wheel};
 use std::{

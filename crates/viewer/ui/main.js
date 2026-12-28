@@ -1,6 +1,6 @@
 import { Events, paintHours } from "./art.js";
 import { HOUR, TOP_APPS, clock, duration, totals, two, weekday } from "./format.js";
-import { RATIOS, paintPoster } from "./poster.js";
+import { PNG_SIZES, RATIOS, paintPoster } from "./poster.js";
 
 const { invoke } = window.__TAURI__.core;
 const $ = (id) => document.getElementById(id);
@@ -14,7 +14,7 @@ const THEMES = {
 };
 
 let days = [];
-let current = null; // {day, events}
+let current = null; // {day, events, size}
 let colors = new Map(); // 앱 ID => 지금 테마의 색
 let theme = localStorage.getItem("theme") === "obsidian" ? "obsidian" : "paper";
 let view = "grid";
@@ -65,6 +65,8 @@ async function open(date) {
     return;
   }
   if ($("date").dateTime !== date) return; // 그 사이 다른 날로 넘어갔다
+  const again = current?.day.date === date;
+  if (again && current.size === buffer.byteLength) return; // 새 기록이 없다
   const jsonLength = new DataView(buffer).getUint32(0, true);
   const day = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 4, jsonLength)));
   if (!day.hours.length) {
@@ -72,10 +74,20 @@ async function open(date) {
     render(`${date}에는 활동 기록이 없습니다.`);
     return;
   }
-  current = { day, events: new Events(buffer, 4 + jsonLength) };
+  current = { day, events: new Events(buffer, 4 + jsonLength), size: buffer.byteLength };
   if (!day.apps.slice(0, TOP_APPS).some((a) => a.id === only)) only = null;
   render();
-  scrollTo(0, 0);
+  if (!again) scrollTo(0, 0);
+}
+
+/** 창이 다시 앞으로 나오면 그 사이 쌓인 기록을 보여 준다. 마지막 날을 보고 있었다면 새 날로 따라간다. */
+async function refresh() {
+  if ($("zoom").open) return;
+  const shown = $("date").dateTime;
+  const following = shown === (days.at(-1) ?? "");
+  days = await invoke("list_days");
+  if (following && days.length) await open(days.at(-1));
+  else if (shown) showDate(shown);
 }
 
 function step(by) {
@@ -144,7 +156,11 @@ function paint(work) {
   next();
 }
 
-const style = () => ({ color: (id) => colors.get(id) ?? "#808080", blend: THEMES[theme].blend, only });
+/** 지금 고른 모습. 그리는 도중에 테마나 날짜를 바꿔도 이 그림에는 섞이지 않는다. */
+function style() {
+  const palette = colors;
+  return { color: (id) => palette.get(id) ?? "#808080", blend: THEMES[theme].blend, only };
+}
 
 /** 화면의 상자 크기에 맞춘 캔버스를 준비하고 좌표계를 논리 크기로 맞춘다. */
 function context(canvas, box, width = box.width, height = box.height) {
@@ -250,16 +266,50 @@ function* paintPosterView() {
   canvas.dataset.ratio = ratio;
   canvas.role = "img";
   canvas.ariaLabel = [`${day.date} 포스터`, ...totals(day).flat()].join(" ");
-  const css = getComputedStyle(document.documentElement);
-  const token = (name) => css.getPropertyValue(name).trim();
   shown.style.aspectRatio = canvas.style.aspectRatio;
   shown.dataset.ratio = ratio;
   const ctx = context(canvas, shown.getBoundingClientRect(), w, h);
-  yield* paintPoster(ctx, ratio, day, events, {
+  yield* paintPoster(ctx, ratio, day, events, posterStyle());
+  shown.replaceWith(canvas);
+}
+
+function posterStyle() {
+  const css = getComputedStyle(document.documentElement);
+  const token = (name) => css.getPropertyValue(name).trim();
+  return {
     ...style(),
     font: token("--mono"), paper: token("--paper"), ink: token("--ink"), ink2: token("--ink-2"), line: token("--line"),
-  });
-  shown.replaceWith(canvas);
+  };
+}
+
+async function posterPng(size, ...poster) {
+  const canvas = new OffscreenCanvas(...PNG_SIZES[size]);
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  ctx.scale(canvas.width / RATIOS[size][0], canvas.height / RATIOS[size][1]);
+  // 한 시간대를 그릴 때마다 쉬어 창이 멈추지 않게 한다.
+  for (const _ of paintPoster(ctx, size, ...poster)) await new Promise((next) => setTimeout(next));
+  return canvas.convertToBlob({ type: "image/png" });
+}
+
+/** 지금 보이는 비율, 테마, 강조 그대로 저장한다. */
+async function savePoster() {
+  const { day, events } = current;
+  const poster = [ratio, day, events, posterStyle()];
+  const say = (text) => { $("save-state").textContent = text; };
+  $("save").disabled = true;
+  try {
+    say("");
+    const name = await invoke("pick_png", { name: `TraceLog ${day.date}${ratio === "A3" ? " A3" : ""}.png` });
+    if (!name) return;
+    say("저장하는 중");
+    const png = await posterPng(...poster);
+    await invoke("write_png", await png.arrayBuffer());
+    say(`${name}에 저장했습니다.`);
+  } catch (e) {
+    say(`저장하지 못했습니다. ${e.message ?? e}`);
+  } finally {
+    $("save").disabled = false;
+  }
 }
 
 // ---- 도움말 ----
@@ -295,6 +345,7 @@ $("theme").addEventListener("click", () => {
   render($("message").textContent);
 });
 for (const b of $("views").children) b.addEventListener("click", () => { view = b.value; render($("message").textContent); });
+$("save").addEventListener("click", savePoster);
 for (const b of $("ratios").children) b.addEventListener("click", () => { ratio = b.value; render(); });
 addEventListener("keydown", (e) => {
   const by = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
@@ -318,3 +369,4 @@ try {
 } catch (e) {
   render(`기록 폴더를 열지 못했습니다.\n${e}`);
 }
+addEventListener("focus", () => refresh().catch(console.error));

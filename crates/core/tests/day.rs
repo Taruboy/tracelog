@@ -33,8 +33,8 @@ fn at(ms: i64) -> Stamp {
 fn record(f: impl FnOnce(&mut Recorder)) -> Day {
     let d = TempDir::new();
     let mut apps = Apps::load(&d.0).unwrap();
-    apps.id_for("Code.exe");
-    apps.id_for("chrome.exe");
+    apps.id_for("Code.exe", || None);
+    apps.id_for("chrome.exe", || None);
     apps.save().unwrap();
     let mut r = Recorder::new(d.0.clone(), SCREEN, at(0));
     f(&mut r);

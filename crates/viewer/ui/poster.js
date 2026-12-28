@@ -5,6 +5,8 @@ import { HOUR, TOP_APPS, duration, totals, two, weekday } from "./format.js";
 
 /** A3은 297x420mm를 96dpi로 옮긴 크기다. */
 export const RATIOS = { "16:10": [1600, 1000], A3: [1123, 1587] };
+/** PNG의 픽셀 수. A3은 300dpi다. */
+export const PNG_SIZES = { "16:10": [4800, 3000], A3: [3508, 4961] };
 
 /**
  * 한 시간대씩 나눠 그린다.

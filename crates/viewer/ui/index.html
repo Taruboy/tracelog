@@ -30,10 +30,14 @@
   <main>
     <div id="grid" hidden></div>
     <section id="poster" aria-label="하루 포스터" hidden>
-      <div class="choice" id="ratios" role="group" aria-label="포스터 비율">
-        <button value="16:10">16:10</button>
-        <button value="A3">A3</button>
+      <div class="tools">
+        <div class="choice" id="ratios" role="group" aria-label="포스터 비율">
+          <button value="16:10">16:10</button>
+          <button value="A3">A3</button>
+        </div>
+        <button id="save">PNG 저장</button>
       </div>
+      <p id="save-state" role="status"></p>
       <canvas role="img"></canvas>
     </section>
     <p id="message" role="status" hidden></p>

@@ -1,6 +1,6 @@
 //! 활성 앱 추적. 실행 파일 이름만 쓰고 창 제목은 읽지 않는다.
 
-use super::{FRAME_RETRY_MS, TIMER_FRAME, with};
+use super::{FRAME_RETRY_MS, TIMER_FRAME, icon, with};
 use tracelog_core::format::APP_UNKNOWN;
 use windows::{
     Win32::{
@@ -65,10 +65,10 @@ pub fn refresh(last_try: bool) {
     if pid == 0 || pid == std::process::id() {
         return;
     }
-    let mut exe = exe_name(pid);
-    if exe.as_deref() == Some(FRAME_HOST) {
+    let mut path = process_path(pid);
+    if path.as_deref().map(file_name) == Some(FRAME_HOST) {
         match hosted_pid(hwnd, pid) {
-            Some(pid) => exe = exe_name(pid),
+            Some(pid) => path = process_path(pid),
             None if !last_try => {
                 with(|s, _| unsafe { SetTimer(Some(s.hwnd), TIMER_FRAME, FRAME_RETRY_MS, None) });
                 return;
@@ -76,11 +76,16 @@ pub fn refresh(last_try: bool) {
             None => {}
         }
     }
-    if exe.as_deref().is_some_and(|e| IGNORED.contains(&e)) {
+    if path
+        .as_deref()
+        .is_some_and(|p| IGNORED.contains(&file_name(p)))
+    {
         return;
     }
     with(|s, now| {
-        let id = exe.map_or(APP_UNKNOWN, |name| s.apps.id_for(&name));
+        let id = path.map_or(APP_UNKNOWN, |p| {
+            s.apps.id_for(file_name(&p), || icon::color(&p))
+        });
         s.rec.focus(now, id);
     });
 }
@@ -91,8 +96,13 @@ fn pid_of(hwnd: HWND) -> u32 {
     pid
 }
 
-/// 실행 파일 이름. 경로에는 사용자 이름이 들어갈 수 있어 여기서 버린다.
-fn exe_name(pid: u32) -> Option<String> {
+/// 기록에는 이것만 남긴다.
+fn file_name(path: &str) -> &str {
+    path.rsplit('\\').next().unwrap_or(path)
+}
+
+/// 실행 파일 경로. 사용자 이름이 들어 있을 수 있어 아이콘을 읽은 뒤 버리고 저장하지 않는다.
+fn process_path(pid: u32) -> Option<String> {
     let mut buf = [0u16; 1024];
     let mut len = buf.len() as u32;
     unsafe {
@@ -107,10 +117,7 @@ fn exe_name(pid: u32) -> Option<String> {
         result.ok()?;
     }
     let path = String::from_utf16_lossy(&buf[..len as usize]);
-    path.rsplit('\\')
-        .next()
-        .filter(|n| !n.is_empty())
-        .map(str::to_owned)
+    (!file_name(&path).is_empty()).then_some(path)
 }
 
 /// 껍데기 창 안에서 다른 프로세스가 소유한 자식 창을 찾는다.

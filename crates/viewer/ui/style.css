@@ -60,6 +60,8 @@ button:disabled { color: var(--line); }
   background: linear-gradient(90deg, var(--ink) 50%, transparent 50%);
 }
 .choice { display: flex; border: 1px solid var(--line); background: var(--card); }
+#save { height: 32px; padding: 0 12px; border-color: var(--line); background: var(--card); font: 12px/1 var(--sans); }
+#save:hover:enabled { border-color: var(--ink); }
 .choice button { height: 30px; padding: 0 12px; color: var(--ink-2); font: 12px/1 var(--mono); }
 .choice button:hover { color: var(--ink); }
 .choice button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
@@ -134,6 +136,8 @@ canvas { display: block; }
 
 /* 포스터 */
 #poster { display: grid; justify-items: center; gap: 12px; padding: 0 var(--gutter) 48px; }
+#save-state { color: var(--ink-2); font-size: 12px; }
+#save-state:empty { display: none; }
 #poster canvas { object-fit: contain; width: min(100%, (100vh - 250px) * 1.6); border: 1px solid var(--line); background: var(--paper); }
 #poster canvas[aria-busy="true"] { opacity: 0.4; }
 #poster canvas[data-ratio="A3"] { width: min(100%, 100vh * 0.68); }

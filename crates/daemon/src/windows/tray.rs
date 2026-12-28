@@ -1,6 +1,6 @@
 //! 트레이 아이콘과 메뉴. 이 모듈의 함수는 `with` 안에서 부르면 안 된다.
 
-use super::with;
+use super::{autostart, viewer, with};
 use std::{cell::Cell, path::Path, process::Command, sync::OnceLock};
 use windows::{
     Win32::{
@@ -21,8 +21,10 @@ pub const WM_TRAY: u32 = WM_APP + 1;
 const NIN_SELECT: u32 = WM_USER;
 const NIN_KEYSELECT: u32 = WM_USER + 1;
 
-const CMD_OPEN_DATA: usize = 1;
-const CMD_QUIT: usize = 2;
+const CMD_VIEW: usize = 1;
+const CMD_OPEN_DATA: usize = 2;
+const CMD_AUTOSTART: usize = 3;
+const CMD_QUIT: usize = 4;
 
 const TITLE: &str = concat!("TraceLog ", env!("CARGO_PKG_VERSION"));
 
@@ -114,6 +116,22 @@ pub fn on_message(hwnd: HWND, wparam: WPARAM, lparam: LPARAM) {
     ) {
         let (x, y) = (wparam.0 as u16 as i16, (wparam.0 >> 16) as u16 as i16);
         match unsafe { show_menu(hwnd, x.into(), y.into()) } {
+            Ok(CMD_VIEW) => {
+                // 버퍼에 있는 최근 기록까지 보이도록 먼저 저장한다.
+                if let Some((dir, saved)) = with(|s, _| (s.dir.clone(), s.save())) {
+                    update(hwnd, saved.is_err());
+                    if let Err(e) = viewer::open(&dir) {
+                        super::show_error(&format!("뷰어를 열지 못했습니다.\n\n{e}"));
+                    }
+                }
+            }
+            Ok(CMD_AUTOSTART) => {
+                if let Some(dir) = with(|s, _| s.dir.clone())
+                    && let Err(e) = autostart::toggle(&dir)
+                {
+                    super::show_error(&format!("자동 실행 설정을 바꾸지 못했습니다.\n\n{e}"));
+                }
+            }
             Ok(CMD_OPEN_DATA) => {
                 if let Some(dir) = with(|s, _| s.dir.clone()) {
                     open_folder(&dir);
@@ -130,10 +148,20 @@ pub fn on_message(hwnd: HWND, wparam: WPARAM, lparam: LPARAM) {
 /// 고른 명령의 번호. 아무것도 고르지 않으면 0.
 unsafe fn show_menu(hwnd: HWND, x: i32, y: i32) -> windows::core::Result<usize> {
     unsafe {
+        let autostart = with(|s, _| s.dir.clone()).is_some_and(|dir| autostart::enabled(&dir));
+        let check = if autostart { MF_CHECKED } else { MF_UNCHECKED };
         let menu = CreatePopupMenu()?;
         AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, &HSTRING::from(TITLE))?;
         AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null())?;
+        AppendMenuW(menu, MF_STRING, CMD_VIEW, w!("오늘의 로그 보기"))?;
         AppendMenuW(menu, MF_STRING, CMD_OPEN_DATA, w!("데이터 폴더 열기"))?;
+        AppendMenuW(menu, MF_SEPARATOR, 0, PCWSTR::null())?;
+        AppendMenuW(
+            menu,
+            MF_STRING | check,
+            CMD_AUTOSTART,
+            w!("Windows 시작 시 자동 실행"),
+        )?;
         AppendMenuW(menu, MF_STRING, CMD_QUIT, w!("종료"))?;
         // 앞으로 가져와야 메뉴 바깥을 눌렀을 때 닫힌다.
         let _ = SetForegroundWindow(hwnd);
