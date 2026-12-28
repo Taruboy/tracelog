@@ -1,2 +1,4 @@
 /target
 /data
+/crates/viewer/gen/schemas
+/.impeccable/hook.cache.json

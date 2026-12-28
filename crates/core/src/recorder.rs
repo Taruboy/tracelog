@@ -2,6 +2,7 @@
 //!
 //! 시각은 모두 호출하는 쪽이 넘긴다. 시계가 앞뒤로 바뀌어도 기록은 그 시각 그대로 남는다.
 
+use crate::day::is_day_name;
 use crate::format::{
     self, APP_IDLE, EVENT_LEN, Event, FOCUS_LEN, Kind, encode_focus, encode_header,
 };
@@ -25,7 +26,7 @@ const FLUSH_BYTES: usize = 24 * 1024;
 const MAX_PENDING_BYTES: usize = 256 * 1024;
 
 const HOUR_MS: i64 = 3_600_000;
-const FOCUS_FILE: &str = "focus_timeline.bin";
+pub(crate) const FOCUS_FILE: &str = "focus_timeline.bin";
 
 #[derive(Clone, Copy, Debug)]
 pub struct Stamp {
@@ -432,10 +433,9 @@ pub fn close_crashed_session(data_dir: &Path) -> io::Result<()> {
         Err(e) if e.kind() == io::ErrorKind::NotFound => return Ok(()),
         r => r?,
     };
-    let is_day = |n: &str| n.len() == 10 && n.starts_with(|c: char| c.is_ascii_digit());
     let latest = entries
         .filter_map(|e| e.ok()?.file_name().into_string().ok())
-        .filter(|n| is_day(n))
+        .filter(|n| is_day_name(n))
         .max();
     let Some(day) = latest.map(|n| data_dir.join(n)) else {
         return Ok(());

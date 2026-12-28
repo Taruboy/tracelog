@@ -1,0 +1,6 @@
+{
+  "identifier": "main",
+  "description": "뷰어 창에는 이 앱의 명령 말고 다른 권한을 주지 않는다.",
+  "windows": ["main"],
+  "permissions": []
+}

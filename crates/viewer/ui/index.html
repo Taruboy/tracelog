@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TraceLog</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <h1>TRACELOG</h1>
+    <nav class="step" aria-label="날짜">
+      <button id="prev" aria-label="이전 기록" disabled>‹</button>
+      <time id="date"></time>
+      <button id="next" aria-label="다음 기록" disabled>›</button>
+    </nav>
+    <div class="tools">
+      <div class="choice" id="views" role="group" aria-label="보기 방식">
+        <button value="grid">Grid</button>
+        <button value="poster">Poster</button>
+      </div>
+      <button id="theme"></button>
+    </div>
+  </header>
+  <section class="strip" id="strip" aria-label="하루 요약" hidden>
+    <dl id="totals"></dl>
+    <ul id="apps" aria-label="많이 쓴 앱. 고르면 그 앱의 궤적만 강조합니다."></ul>
+  </section>
+  <main>
+    <div id="grid" hidden></div>
+    <section id="poster" aria-label="하루 포스터" hidden>
+      <div class="choice" id="ratios" role="group" aria-label="포스터 비율">
+        <button value="16:10">16:10</button>
+        <button value="A3">A3</button>
+      </div>
+      <canvas role="img"></canvas>
+    </section>
+    <p id="message" role="status" hidden></p>
+  </main>
+  <dialog id="zoom" closedby="any" aria-labelledby="zoom-title">
+    <header>
+      <div class="step">
+        <button id="zoom-prev" aria-label="이전 시간대">‹</button>
+        <time id="zoom-title"></time>
+        <button id="zoom-next" aria-label="다음 시간대">›</button>
+      </div>
+      <span id="zoom-active"></span>
+      <form method="dialog"><button aria-label="닫기">✕</button></form>
+    </header>
+    <div id="zoom-body"></div>
+  </dialog>
+  <div id="tip" popover="manual" role="presentation"></div>
+</body>
+</html>
