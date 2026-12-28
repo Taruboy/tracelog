@@ -35,14 +35,19 @@ pub enum Kind {
     Sync = 6,
     /// x, y: 가상 스크린의 픽셀 크기, meta: 배율(%) / 5
     Screen = 7,
+    /// 커서가 숨어 있는 동안(게임의 조준)의 움직임.
+    /// meta 0: x, y는 지난 기록 이후 마우스가 움직인 양(i16). meta 1: x, y는 기준점의 정규화 좌표
+    Aim = 8,
 }
 
 impl Kind {
     fn from_u8(v: u8) -> Option<Self> {
         use Kind::*;
-        [Move, LClick, RClick, Scroll, KeyZone, MClick, Sync, Screen]
-            .get(v as usize)
-            .copied()
+        [
+            Move, LClick, RClick, Scroll, KeyZone, MClick, Sync, Screen, Aim,
+        ]
+        .get(v as usize)
+        .copied()
     }
 }
 

@@ -2,7 +2,7 @@
 
 import { HOUR } from "./format.js";
 
-export const Kind = { Move: 0, LClick: 1, RClick: 2, Scroll: 3, MClick: 5, Screen: 7 };
+export const Kind = { Move: 0, LClick: 1, RClick: 2, Scroll: 3, MClick: 5, Screen: 7, Aim: 8 };
 
 /** core::day::STROKE_BREAK_MS와 같다. 이만큼 멈추면 획을 끊는다. */
 const STROKE_BREAK_MS = 1000;
@@ -91,7 +91,7 @@ function drawHour(ctx, events, hour, { w, h, pad }, unit, color, blend, shows) {
   const i0 = events.from(hour.hour * HOUR), i1 = events.from((hour.hour + 1) * HOUR);
   const marks = [];
   let a = null, b = null; // 직전 두 점 {t, x, y}
-  let hatch = 0;
+  let hatch = 0, aiming = false;
   for (let i = i0; i < i1; i++) {
     const kind = events.kind(i);
     if (kind === Kind.Screen) {
@@ -117,14 +117,18 @@ function drawHour(ctx, events, hour, { w, h, pad }, unit, color, blend, shows) {
       b.t = c.t;
       continue;
     }
-    if (kind !== Kind.Move) marks.push({ kind, x: c.x, y: c.y, app, held: Math.min(pause / 1000, 1) });
+    // 조준은 중심에서 새 획으로 시작한다. 커서가 다시 보일 때도 조준하던 곳과 잇지 않는다.
+    if (kind === Kind.Aim ? events.meta(i) === 1 : kind === Kind.Move && aiming) a = b = null;
+    if (kind === Kind.Aim || kind === Kind.Move) aiming = kind === Kind.Aim;
+    else marks.push({ kind, x: c.x, y: c.y, app, held: Math.min(pause / 1000, 1) });
     if (b && (b.x !== c.x || b.y !== c.y)) {
       if (shows(app)) {
         const speed = Math.hypot(c.x - b.x, c.y - b.y) / scale / Math.max(c.t - b.t, 1); // 화면 px/ms
         const slow = 1 / (1 + speed * 1.1);
         ctx.strokeStyle = color(app);
         ctx.lineWidth = (0.4 + 1.8 * slow * slow) * unit;
-        ctx.globalAlpha = 0.15 + 0.6 * slow;
+        // 조준은 모두 같은 곳에서 시작하므로 옅게 그려야 중심이 뭉개지지 않는다.
+        ctx.globalAlpha = (0.15 + 0.6 * slow) * (kind === Kind.Aim ? 0.45 : 1);
         ctx.beginPath();
         ctx.moveTo(a ? (a.x + b.x) / 2 : b.x, a ? (a.y + b.y) / 2 : b.y);
         ctx.quadraticCurveTo(b.x, b.y, (b.x + c.x) / 2, (b.y + c.y) / 2);

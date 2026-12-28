@@ -437,3 +437,49 @@ fn memory_is_bounded_while_the_disk_is_unavailable() {
     }
     assert!(r.pending_bytes() <= 256 * 1024 + 64);
 }
+
+// ---- 숨은 커서 ----
+
+#[test]
+fn hidden_cursor_movement_is_kept_as_raw_deltas_around_an_origin() {
+    let d = TempDir::new();
+    let mut r = recorder(&d);
+    let mut aim = |ms, dx, dy| r.aim(at(ms), dx, dy, 960, 540);
+    assert!(aim(0, 3, -1));
+    assert!(!aim(20, 2, 2)); // 느리고 짧으면 부르는 쪽이 더 모은다
+    assert!(aim(24, 10, 0));
+    assert!(aim(70, -1, 0));
+    assert!(aim(100, 70_000, 0)); // i16을 넘으면 끝값
+    r.flush().unwrap();
+    let (ox, oy) = (32784, 32797); // 960/1919, 540/1079
+    let got = input(&slot9(&d));
+    assert_eq!(
+        got,
+        [
+            (0, Kind::Aim, 1, ox, oy),
+            (0, Kind::Aim, 0, 3, -1i16 as u16),
+            (24, Kind::Aim, 0, 10, 0),
+            (70, Kind::Aim, 0, -1i16 as u16, 0),
+            (100, Kind::Aim, 0, i16::MAX as u16, 0),
+        ]
+    );
+}
+
+#[test]
+fn the_origin_is_written_again_after_the_cursor_was_visible_or_the_day_changed() {
+    let d = TempDir::new();
+    let mut r = recorder(&d);
+    let origins = |s: &Slot| {
+        let aims = s.events.iter().filter(|(_, e)| e.kind == Kind::Aim);
+        aims.filter(|(_, e)| e.meta == 1).count()
+    };
+    r.aim(at(0), 9, 0, 960, 540);
+    r.aim(at(50), 9, 0, 960, 540);
+    r.mouse_move(at(100), 5, 5);
+    r.aim(at(150), 9, 0, 960, 540);
+    let next_day = 15 * 3_600_000;
+    r.aim(at(next_day), 9, 0, 960, 540);
+    r.flush().unwrap();
+    assert_eq!(origins(&slot9(&d)), 2);
+    assert_eq!(origins(&slot(&d.0, "2026-12-29/slot_00.bin")), 1);
+}

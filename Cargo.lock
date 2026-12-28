@@ -3188,7 +3188,7 @@ checksum = "8df9b6e13f2d32c91b9bd719c00d1958837bc7dec474d94952798cc8e69eeec3"
 
 [[package]]
 name = "tracelog"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "embed-resource",
  "static_vcruntime",
@@ -3198,7 +3198,7 @@ dependencies = [
 
 [[package]]
 name = "tracelog-core"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "serde",
  "serde_json",
@@ -3206,7 +3206,7 @@ dependencies = [
 
 [[package]]
 name = "tracelog-viewer"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "rfd",
  "serde_json",

@@ -13,6 +13,11 @@ use std::{collections::BTreeMap, fs, io, path::Path};
 const HOUR_MS: u32 = 3_600_000;
 /// 커서가 이만큼 멈춰 있었으면 다음 이동은 새 획으로 본다. 그 사이의 거리는 세지 않는다.
 const STROKE_BREAK_MS: u32 = 1000;
+/// 조준을 이만큼 쉬면 다음 움직임은 중심에서 새로 시작한다.
+const AIM_REST_MS: u32 = 150;
+/// 중심과 화면 끝의 중간까지 가는 데 필요한 마우스 이동량. 더 멀리 움직일수록 천천히 뻗어 끝에는 닿지 않는다.
+/// 조준은 대부분 좌우로 움직이므로, 납작한 띠가 되지 않게 위아래를 더 크게 보여 준다.
+const AIM_HALFWAY: (f64, f64) = (900.0, 180.0);
 /// 키 집계 창(3초) 하나에 이만큼 치면 몰입해서 타이핑한 것으로 본다.
 const BURST_KEYS: u32 = 15;
 
@@ -189,9 +194,12 @@ pub fn load(data_dir: &Path, date: &str) -> io::Result<Day> {
     let (mut distance_m, mut keys) = (0.0, 0);
     let mut events = Vec::with_capacity(raw.len());
     let mut pen = Pen::default();
+    let mut aim = Aim::default();
     let mut windows: Vec<Burst> = Vec::new();
     for (unix_ms, e) in raw {
         let t = since_midnight(unix_ms);
+        let (mut x, mut y) = (e.x, e.y);
+        let mut starts = false;
         match e.kind {
             Kind::KeyZone => {
                 let n = u32::from(e.x);
@@ -216,7 +224,24 @@ pub fn load(data_dir: &Path, date: &str) -> io::Result<Day> {
                 continue;
             }
             Kind::Screen => pen.set_screen(e.x, e.y, e.meta),
+            Kind::Aim => {
+                // 마우스가 움직인 양은 화면 거리가 아니므로 이동 거리에 넣지 않는다.
+                pen.last = None;
+                if e.meta == 1 {
+                    aim = Aim::at(e.x, e.y);
+                    continue;
+                }
+                starts = aim.turn(t, e.x as i16, e.y as i16);
+                (x, y) = aim.position();
+                hour_of(&mut hours, t);
+            }
+            // 숨은 커서의 클릭은 중심에 기록되어 있다. 조준이 멈춘 자리로 옮긴다.
+            _ if aim.origin == (e.x, e.y) && aim.last.is_some() => {
+                (x, y) = aim.position();
+                hour_of(&mut hours, t);
+            }
             _ => {
+                aim.last = None;
                 distance_m += pen.move_to(t, e.x, e.y);
                 hour_of(&mut hours, t);
             }
@@ -228,14 +253,24 @@ pub fn load(data_dir: &Path, date: &str) -> io::Result<Day> {
             .map(|f| f.1)
             .find(|id| *id != APP_IDLE);
         let app = app.unwrap_or(APP_UNKNOWN);
-        events.push(DayEvent {
+        let event = DayEvent {
             t_ms: t,
-            x: e.x,
-            y: e.y,
+            x,
+            y,
             app,
             kind: e.kind,
             meta: e.meta,
-        });
+        };
+        if starts {
+            let (x, y) = aim.origin;
+            events.push(DayEvent {
+                x,
+                y,
+                meta: 1,
+                ..event
+            });
+        }
+        events.push(event);
     }
     for w in windows {
         if w.keys >= BURST_KEYS {
@@ -275,6 +310,14 @@ fn add_span(hours: &mut BTreeMap<u32, Hour>, mut start: u32, end: u32, app: u16)
     }
 }
 
+/// 언리얼 엔진이 실행 파일 이름에 붙이는 꼬리말을 뗀다. `VALORANT-Win64-Shipping` => `VALORANT`
+fn short(name: &str) -> &str {
+    ["-Win64-Shipping", "-WinGDK-Shipping"]
+        .iter()
+        .find_map(|suffix| name.strip_suffix(suffix))
+        .unwrap_or(name)
+}
+
 fn name_apps(data_dir: &Path, usage: BTreeMap<u16, u32>) -> io::Result<Vec<AppUse>> {
     let known: Vec<App> = match fs::read(data_dir.join("apps.json")) {
         Ok(b) => serde_json::from_slice(&b)?,
@@ -287,7 +330,9 @@ fn name_apps(data_dir: &Path, usage: BTreeMap<u16, u32>) -> io::Result<Vec<AppUs
             let app = known.iter().find(|a| a.id == id);
             AppUse {
                 id,
-                name: app.map_or("알 수 없는 앱".to_owned(), |a| a.display_name.clone()),
+                name: app
+                    .map_or("알 수 없는 앱", |a| short(&a.display_name))
+                    .to_owned(),
                 color_hex: app.and_then(|a| a.color_hex.clone()),
                 ms,
             }
@@ -295,6 +340,54 @@ fn name_apps(data_dir: &Path, usage: BTreeMap<u16, u32>) -> io::Result<Vec<AppUs
         .collect();
     apps.sort_by_key(|a| std::cmp::Reverse(a.ms));
     Ok(apps)
+}
+
+/// 숨은 커서의 움직임을 중심에서 뻗어 나가는 궤적으로 바꾼다.
+struct Aim {
+    origin: (u16, u16),
+    /// 이번 조준을 시작한 뒤로 마우스가 움직인 양.
+    moved: (f64, f64),
+    last: Option<u32>,
+}
+
+impl Default for Aim {
+    fn default() -> Self {
+        Aim::at(u16::MAX / 2, u16::MAX / 2)
+    }
+}
+
+impl Aim {
+    fn at(x: u16, y: u16) -> Self {
+        Aim {
+            origin: (x, y),
+            moved: (0.0, 0.0),
+            last: None,
+        }
+    }
+
+    /// 새 조준이 시작되었으면 `true`.
+    fn turn(&mut self, t: u32, dx: i16, dy: i16) -> bool {
+        let starts = self.last.is_none_or(|last| t - last >= AIM_REST_MS);
+        if starts {
+            self.moved = (0.0, 0.0);
+        }
+        self.last = Some(t);
+        self.moved.0 += f64::from(dx);
+        self.moved.1 += f64::from(dy);
+        starts
+    }
+
+    fn position(&self) -> (u16, u16) {
+        let toward = |origin: u16, d: f64, halfway: f64| {
+            // ponytail: 중심에서 가까운 쪽 끝까지를 모니터의 절반으로 본다. 세 대 중 가운데 모니터면 옆까지 뻗는다.
+            let reach = f64::from(origin.min(u16::MAX - origin)) * 0.95;
+            (f64::from(origin) + reach * d / (d.abs() + halfway)) as u16
+        };
+        (
+            toward(self.origin.0, self.moved.0, AIM_HALFWAY.0),
+            toward(self.origin.1, self.moved.1, AIM_HALFWAY.1),
+        )
+    }
 }
 
 /// 이어진 획을 따라가며 실제 이동 거리를 잰다.

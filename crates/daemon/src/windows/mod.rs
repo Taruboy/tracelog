@@ -75,6 +75,8 @@ struct State {
     keys: KeyFilter,
     wheel: Wheel,
     hwheel: Wheel,
+    /// 마지막 기록 이후 마우스가 움직인 양. 커서가 숨어 있을 때만 쓴다.
+    moved: (i32, i32),
     locked: bool,
 }
 
@@ -167,6 +169,7 @@ pub fn run(dir: PathBuf) -> Result<(), String> {
             keys: KeyFilter::default(),
             wheel: Wheel::default(),
             hwheel: Wheel::default(),
+            moved: (0, 0),
             locked: false,
         }));
 

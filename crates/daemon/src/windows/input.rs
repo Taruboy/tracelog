@@ -4,20 +4,26 @@ use super::{keys, with};
 use std::mem::MaybeUninit;
 use tracelog_core::recorder::{Button, Scroll};
 use windows::Win32::{
-    Foundation::{HWND, POINT},
+    Foundation::{HWND, RECT},
     UI::{
         Input::{
             GetRawInputBuffer, GetRawInputData, HRAWINPUT, RAWINPUT, RAWINPUTDEVICE,
             RAWINPUTHEADER, RAWKEYBOARD, RAWMOUSE, RID_INPUT, RIDEV_INPUTSINK, RIM_TYPEKEYBOARD,
             RIM_TYPEMOUSE, RegisterRawInputDevices,
         },
-        WindowsAndMessaging::{GetCursorPos, GetSystemMetrics, SM_SWAPBUTTON},
+        WindowsAndMessaging::{
+            CURSOR_SHOWING, CURSOR_SUPPRESSED, CURSORINFO, GetClipCursor, GetCursorInfo,
+            GetSystemMetrics, SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN, SM_SWAPBUTTON,
+        },
     },
 };
 
 const KEY_BREAK: u16 = 1;
 const KEY_E0: u16 = 2;
 const KEY_E1: u16 = 4;
+
+/// 태블릿이나 원격 데스크톱처럼 움직인 양이 아니라 위치를 알려 주는 장치.
+const MOVE_ABSOLUTE: u16 = 1;
 
 const LEFT_DOWN: u16 = 0x0001;
 const RIGHT_DOWN: u16 = 0x0004;
@@ -121,18 +127,37 @@ fn on_mouse(m: &RAWMOUSE) {
     let flags = buttons.usButtonFlags;
     let moved = m.lLastX != 0 || m.lLastY != 0;
 
+    let relative = m.usFlags.0 & MOVE_ABSOLUTE == 0;
+
     with(|s, now| {
+        if relative {
+            s.moved.0 = s.moved.0.saturating_add(m.lLastX);
+            s.moved.1 = s.moved.1.saturating_add(m.lLastY);
+        }
         let acted = flags & (LEFT_DOWN | RIGHT_DOWN | MIDDLE_DOWN | WHEEL | HWHEEL) != 0;
         if !acted && !(moved && s.rec.move_due(now)) {
             return;
         }
-        let Some((x, y)) = cursor() else { return };
+        let Some(cursor) = cursor() else { return };
         // 잠금 화면의 입력은 여기까지 오지 않으므로, 입력이 왔다면 잠금이 풀린 것이다.
         s.locked = false;
 
-        if moved && !acted {
-            s.rec.mouse_move(now, x, y);
-        }
+        let (x, y) = match cursor.captured.filter(|_| relative) {
+            Some((x, y)) => {
+                let (dx, dy) = s.moved;
+                if (dx, dy) != (0, 0) && s.rec.aim(now, dx, dy, x, y) {
+                    s.moved = (0, 0);
+                }
+                (x, y)
+            }
+            None => {
+                s.moved = (0, 0);
+                if moved && !acted {
+                    s.rec.mouse_move(now, cursor.x, cursor.y);
+                }
+                (cursor.x, cursor.y)
+            }
+        };
         let (left, right) = if flags & (LEFT_DOWN | RIGHT_DOWN) != 0 && buttons_swapped() {
             (Button::Right, Button::Left)
         } else {
@@ -162,10 +187,43 @@ fn on_mouse(m: &RAWMOUSE) {
     });
 }
 
+struct Cursor {
+    x: i32,
+    y: i32,
+    /// 게임이 커서를 숨기고 창 안에 가둔 상태면 그 영역의 중심. 이때 커서 위치는 의미가 없다.
+    captured: Option<(i32, i32)>,
+}
+
 /// 보안 데스크톱이 떠 있으면 실패한다.
-fn cursor() -> Option<(i32, i32)> {
-    let mut p = POINT::default();
-    unsafe { GetCursorPos(&mut p) }.ok().map(|()| (p.x, p.y))
+fn cursor() -> Option<Cursor> {
+    let mut info = CURSORINFO {
+        cbSize: size_of::<CURSORINFO>() as u32,
+        ..Default::default()
+    };
+    unsafe { GetCursorInfo(&mut info) }.ok()?;
+    let showing = info.flags.0 & CURSOR_SHOWING.0 != 0 && !info.hCursor.is_invalid();
+    // 터치나 펜을 쓰는 동안 Windows가 숨긴 것은 게임과 상관없다.
+    let hidden = !showing && info.flags.0 & CURSOR_SUPPRESSED.0 == 0;
+    Some(Cursor {
+        x: info.ptScreenPos.x,
+        y: info.ptScreenPos.y,
+        captured: hidden.then(confined_to).flatten(),
+    })
+}
+
+/// 커서가 화면 전체보다 좁은 영역에 갇혀 있으면 그 중심. 자체 커서를 그리느라 숨기기만 하는
+/// 그림 프로그램은 가두지 않으므로 여기서 걸러진다.
+fn confined_to() -> Option<(i32, i32)> {
+    let mut r = RECT::default();
+    unsafe { GetClipCursor(&mut r) }.ok()?;
+    let (w, h) = (r.right - r.left, r.bottom - r.top);
+    let full = unsafe {
+        (
+            GetSystemMetrics(SM_CXVIRTUALSCREEN),
+            GetSystemMetrics(SM_CYVIRTUALSCREEN),
+        )
+    };
+    (w < full.0 || h < full.1).then_some((r.left + w / 2, r.top + h / 2))
 }
 
 /// Raw Input은 물리 버튼을 알려 주므로 왼손잡이 설정을 직접 반영한다.

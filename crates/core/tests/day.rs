@@ -261,3 +261,66 @@ fn a_damaged_hour_is_reported_not_hidden() {
     let e = day::load(&d.0, DATE).unwrap_err().to_string();
     assert!(e.contains("slot_09.bin"), "{e}");
 }
+
+#[test]
+fn each_aiming_motion_starts_at_the_origin_and_clicks_land_where_it_ended() {
+    let day = record(|r| {
+        r.focus(at(0), 2);
+        r.aim(at(0), 100, 0, 960, 540);
+        r.aim(at(50), 100, 0, 960, 540);
+        r.click(at(60), Button::Left, 960, 540);
+        r.aim(at(1000), 0, -100, 960, 540); // 쉬었다 움직이면 새 조준
+    });
+    let e: Vec<_> = day.events[1..] // 첫 이벤트는 화면 정보
+        .iter()
+        .map(|e| (e.t_ms - H9, e.kind, e.meta, e.x, e.y))
+        .collect();
+    let c = 32767;
+    assert_eq!((e[0].1, e[0].2, e[0].3, e[0].4), (Kind::Aim, 1, c, c));
+    assert_eq!((e[1].1, e[1].2, e[1].4), (Kind::Aim, 0, c));
+    assert!(c < e[1].3 && e[1].3 < e[2].3, "{e:?}");
+    assert_eq!((e[3].1, e[3].3, e[3].4), (Kind::LClick, e[2].3, c));
+    assert_eq!(e[4], (1000, Kind::Aim, 1, c, c));
+    assert!(e[5].3 == c && e[5].4 < c, "{e:?}");
+    assert_eq!(e.len(), 6);
+}
+
+#[test]
+fn aiming_never_reaches_the_screen_edge_and_is_not_counted_as_distance() {
+    let day = record(|r| {
+        r.mouse_move(at(0), 0, 0);
+        for i in 0..200 {
+            r.aim(at(20 + i * 20), 3000, 3000, 960, 540);
+        }
+        r.mouse_move(at(4100), 1920, 1080);
+    });
+    let aims = day.events.iter().filter(|e| e.kind == Kind::Aim);
+    let far = aims.map(|e| e.x.max(e.y)).max().unwrap();
+    assert!((50_000..65_000).contains(&far), "{far}");
+    assert_eq!(day.distance_m, 0.0);
+}
+
+#[test]
+fn engine_suffixes_are_left_out_of_app_names() {
+    let d = TempDir::new();
+    let mut apps = Apps::load(&d.0).unwrap();
+    for exe in [
+        "VALORANT-Win64-Shipping.exe",
+        "Game-WinGDK-Shipping.exe",
+        "Shipping.exe",
+    ] {
+        apps.id_for(exe, || None);
+    }
+    apps.save().unwrap();
+    let mut r = Recorder::new(d.0.clone(), SCREEN, at(0));
+    for (i, id) in [2, 3, 4].into_iter().enumerate() {
+        r.focus(at(i as i64 * 10_000), id);
+        r.click(at(i as i64 * 10_000), Button::Left, 0, 0);
+    }
+    r.click(at(25_000), Button::Left, 0, 0);
+    r.flush().unwrap();
+    let day = day::load(&d.0, DATE).unwrap();
+    let mut names: Vec<_> = day.apps.iter().map(|a| a.name.as_str()).collect();
+    names.sort();
+    assert_eq!(names, ["Game", "Shipping", "VALORANT"]);
+}

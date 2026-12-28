@@ -1,12 +1,11 @@
 import { Events, paintHours } from "./art.js";
+import { appColors } from "./colors.js";
 import { HOUR, TOP_APPS, clock, duration, totals, two, weekday } from "./format.js";
 import { PNG_SIZES, RATIOS, paintPoster } from "./poster.js";
 
 const { invoke } = window.__TAURI__.core;
 const $ = (id) => document.getElementById(id);
 
-/** 아이콘 색을 아직 모르는 앱에 쓰는 색. */
-const FALLBACK = ["#257DE0", "#F47230", "#00B894", "#F2A600", "#EE7FAC", "#008A17", "#6A4CE2", "#EC4647"];
 /** 앱 색을 배경에 맞춘다. 종이에서는 채도를 낮춘 잉크, 어두운 화면에서는 밝은 네온 톤. */
 const THEMES = {
   paper: { blend: "multiply", tone: (hex) => `oklch(from ${hex} clamp(0.4, l, 0.68) min(c * 0.88, 0.17) h)` },
@@ -111,8 +110,7 @@ function render(message = "") {
   if (!current) return;
 
   const { day } = current;
-  colors = new Map(day.apps.map((a) =>
-    [a.id, THEMES[theme].tone(a.color_hex ?? FALLBACK[(a.id + 6) % FALLBACK.length])]));
+  colors = new Map([...appColors(day.apps)].map(([id, hex]) => [id, THEMES[theme].tone(hex)]));
   $("totals").replaceChildren(...totals(day).map(([label, value]) =>
     element("div", {}, element("dt", { textContent: label }), element("dd", { textContent: value }))));
   renderApps();

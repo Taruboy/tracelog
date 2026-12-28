@@ -5,13 +5,14 @@ import { Events, Kind, paintHours } from "../ui/art.js";
 
 const HOUR = 3_600_000;
 
-/** [시각, x, y, 앱, 종류]를 Rust의 packed_events와 같은 바이트로 만든다. */
+/** [시각, x, y, 앱, 종류, meta]를 Rust의 packed_events와 같은 바이트로 만든다. */
 function pack(rows) {
   const view = new DataView(new ArrayBuffer(rows.length * 12));
-  rows.forEach(([t, x, y, app, kind], i) => {
+  rows.forEach(([t, x, y, app, kind, meta = 0], i) => {
     view.setUint32(i * 12, t, true);
     [x, y, app].forEach((v, k) => view.setUint16(i * 12 + 4 + k * 2, v, true));
     view.setUint8(i * 12 + 10, kind);
+    view.setUint8(i * 12 + 11, meta);
   });
   return new Events(view.buffer, 0);
 }
@@ -60,4 +61,21 @@ test("앱을 고르면 나머지를 먼저 그려 0.1로 흐리고 고른 앱을
 
 test("강조해도 획의 개수는 달라지지 않는다", () => {
   assert.equal(paint(3).length, paint(null).length + 1);
+});
+
+test("조준은 중심에서 새 획으로 시작하고, 커서가 다시 보여도 선으로 잇지 않는다", () => {
+  const ctx = recorder();
+  const starts = [];
+  ctx.moveTo = (x, y) => starts.push([Math.round(x), Math.round(y)]);
+  const path = pack([
+    [0, 0, 0, 2, Kind.Move],
+    [20, 32768, 32768, 2, Kind.Aim, 1],
+    [20, 40000, 32768, 2, Kind.Aim],
+    [300, 32768, 32768, 2, Kind.Aim, 1],
+    [300, 32768, 20000, 2, Kind.Aim],
+    [400, 65535, 65535, 2, Kind.Move],
+  ]);
+  for (const _ of paintHours(ctx, path, [{ hour: 0, focus: [], bursts: [] }], { w: 320, h: 180, pad: 0 }, 1,
+    { color: () => "", blend: "multiply", only: null }));
+  assert.deepEqual(starts, [[160, 90], [160, 90]]);
 });

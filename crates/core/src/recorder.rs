@@ -99,6 +99,14 @@ pub enum Zone {
     NavFunc,
 }
 
+/// 이동을 기록할 때가 되었는지. 시계가 뒤로 바뀌었으면 바로 기록한다.
+fn far_enough(dt: i64, dx: i64, dy: i64) -> bool {
+    let dist2 = dx * dx + dy * dy;
+    let fast = dt >= MOVE_MIN_MS && dist2 >= MOVE_MIN_PX * MOVE_MIN_PX;
+    let slow = dt >= MOVE_SLOW_MS && dist2 > 0;
+    dt < 0 || fast || slow
+}
+
 /// 아직 저장하지 않은, 한 시간 파일에 이어 붙일 이벤트 묶음.
 struct Segment {
     hour: Stamp,
@@ -123,6 +131,8 @@ pub struct Recorder {
 
     /// 마지막으로 기록한 커서 위치와 시각.
     last_move: Option<(i64, i32, i32)>,
+    /// 마지막으로 기록한 조준의 중심. 커서가 보이거나 날이 바뀌면 다시 기록한다.
+    aim_origin: Option<(i32, i32)>,
 
     /// 열려 있는 키 집계 창의 시작 시각과 구역별 타수. 순서는 어디에도 남지 않는다.
     keys_start: Option<Stamp>,
@@ -144,6 +154,7 @@ impl Recorder {
             focus: Vec::new(),
             oldest_ms: None,
             last_move: None,
+            aim_origin: None,
             keys_start: None,
             keys: [0; 5],
             app: None,
@@ -160,16 +171,33 @@ impl Recorder {
 
     pub fn mouse_move(&mut self, now: Stamp, px: i32, py: i32) {
         if let Some((t, x, y)) = self.last_move {
-            let dt = now.unix_ms - t;
             let (dx, dy) = (i64::from(px) - i64::from(x), i64::from(py) - i64::from(y));
-            let dist2 = dx * dx + dy * dy;
-            let fast = dt >= MOVE_MIN_MS && dist2 >= MOVE_MIN_PX * MOVE_MIN_PX;
-            let slow = dt >= MOVE_SLOW_MS && dist2 > 0;
-            if dt >= 0 && !fast && !slow {
+            if !far_enough(now.unix_ms - t, dx, dy) {
                 return;
             }
         }
+        self.aim_origin = None;
         self.pointer(now, Kind::Move, 0, px, py);
+    }
+
+    /// 커서가 숨어 있는 동안의 움직임. `dx`, `dy`는 지난번 `true`를 받은 뒤로 모은 양이고,
+    /// (`px`, `py`)는 조준의 중심으로 볼 화면 위치다. 아직 기록할 만큼이 아니면 `false`.
+    pub fn aim(&mut self, now: Stamp, dx: i32, dy: i32, px: i32, py: i32) -> bool {
+        if let Some((t, ..)) = self.last_move
+            && !far_enough(now.unix_ms - t, dx.into(), dy.into())
+        {
+            return false;
+        }
+        self.resume(now);
+        self.last_move = Some((now.unix_ms, px, py));
+        if self.aim_origin != Some((px, py)) {
+            self.aim_origin = Some((px, py));
+            let (x, y) = self.screen.normalize(px, py);
+            self.emit(now, Kind::Aim, 1, x, y);
+        }
+        let delta = |d: i32| d.clamp(i16::MIN.into(), i16::MAX.into()) as i16 as u16;
+        self.emit(now, Kind::Aim, 0, delta(dx), delta(dy));
+        true
     }
 
     pub fn click(&mut self, now: Stamp, button: Button, px: i32, py: i32) {
@@ -204,6 +232,7 @@ impl Recorder {
         if screen != self.screen {
             self.screen = screen;
             self.last_move = None;
+            self.aim_origin = None;
             // 열린 묶음이 없으면 다음 묶음이 새 화면 정보로 시작한다.
             if !self.segments.is_empty() {
                 self.emit_screen(now);
@@ -275,6 +304,9 @@ impl Recorder {
             if !open || start.local_hour() != now.local_hour() {
                 self.close_keys(now);
             }
+        }
+        if now.local_day() != last.local_day() {
+            self.aim_origin = None;
         }
         if now.local_day() != last.local_day()
             && self.idle_at.is_none()
