@@ -362,6 +362,8 @@ addEventListener("resize", () => {
 });
 
 render();
+// 캔버스는 글꼴을 기다리지 않으므로 포스터를 그리기 전에 모두 불러온다. 실패하면 대체 글꼴로 그린다.
+await Promise.allSettled([...document.fonts].map((font) => font.load()));
 try {
   days = await invoke("list_days");
   if (days.length) await open(days.at(-1));

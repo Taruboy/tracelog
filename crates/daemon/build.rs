@@ -26,6 +26,8 @@ fn main() {
     if env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") {
         return;
     }
+    // Windows에 기본으로 없는 VCRUNTIME140.dll을 실행 파일에 넣는다. 뷰어는 Tauri가 같은 일을 한다.
+    static_vcruntime::metabuild();
     let out = env::var("OUT_DIR").unwrap();
     let out = Path::new(&out);
     let version = env::var("CARGO_PKG_VERSION").unwrap();

@@ -34,7 +34,7 @@ export function* paintPoster(ctx, ratio, day, events, style) {
   };
   const stats = (x, y, gap) => totals(day).forEach(([label, value], i) => {
     text(label, x + i * gap, y, 13, { color: style.ink2 });
-    text(value, x + i * gap, y + 40, 34, { spacing: -1 });
+    text(value, x + i * gap, y + 38, 30, { spacing: -1 });
   });
   const legend = (x, y, width) => day.apps.slice(0, TOP_APPS).forEach((app, i) => {
     const left = x + (i % 2) * (width / 2 + 16);
@@ -67,7 +67,7 @@ export function* paintPoster(ctx, ratio, day, events, style) {
     const width = text(`${month}.${date}`, m - 6, h - m, 132, { weight: 700, spacing: -6 });
     text(`${year} ${weekday(day.date)}`, m + width + 18, h - m, 20);
     text("TRACELOG", m + width + 18, h - m - 28, 20, { weight: 700 });
-    stats(m + 520, h - m - 54, 165);
+    stats(m + 510, h - m - 54, 165);
     legend(m + 990, h - m - 54, inner - 990);
   }
 
