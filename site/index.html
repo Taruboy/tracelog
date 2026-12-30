@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="ko" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbfbfa">
+  <title>TraceLog: PC에서 보낸 하루를 한 장의 그림으로</title>
+  <meta name="description" content="마우스가 지나간 길, 타자 리듬, 쓴 앱을 모아 하루를 그림으로 남기는 Windows용 무료 오픈소스 앱이에요.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TraceLog">
+  <meta property="og:description" content="PC에서 보낸 하루를 한 장의 그림으로 남기는 Windows 앱">
+  <meta property="og:url" content="https://taruboy.github.io/tracelog/">
+  <meta property="og:image" content="https://taruboy.github.io/tracelog/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="design/tokens.css">
+  <link rel="stylesheet" href="design/bundle.css">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body class="br-page">
+  <a class="skip br-btn br-btn--small" href="#main">본문으로 가기</a>
+
+  <header class="br-nav">
+    <div class="br-nav__in">
+      <a class="br-brand brand" href="./"><img src="icon.png" alt="" width="28" height="28">TraceLog</a>
+      <nav class="br-nav__links" aria-label="주 메뉴">
+        <a href="#look">둘러보기</a>
+        <a href="#read">그림 읽는 법</a>
+        <a href="#privacy">개인정보</a>
+        <a href="#faq">질문</a>
+      </nav>
+      <div class="br-nav__end">
+        <a class="br-btn br-btn--small br-btn--soft br-nav__cta" href="https://github.com/Taruboy/tracelog">GitHub</a>
+        <button class="br-icon-btn br-icon-btn--ghost br-nav__toggle" type="button" popovertarget="menu" aria-label="메뉴 열기">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 8h16M4 16h16"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+  <div class="br-menu" id="menu" popover>
+    <div class="br-menu__head">
+      <span class="br-brand">TraceLog</span>
+      <button class="br-icon-btn br-icon-btn--ghost" type="button" popovertarget="menu" popovertargetaction="hide" aria-label="메뉴 닫기">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <nav class="br-menu__links" aria-label="모바일 메뉴">
+      <a href="#look">둘러보기</a>
+      <a href="#read">그림 읽는 법</a>
+      <a href="#privacy">개인정보</a>
+      <a href="#faq">질문</a>
+    </nav>
+    <a class="br-btn br-btn--soft" href="https://github.com/Taruboy/tracelog">GitHub</a>
+  </div>
+
+  <main id="main">
+    <section class="br-section hero">
+      <div class="br-wrap">
+        <div class="br-hero">
+          <p class="br-bubble">오늘 종일 뭐 했더라?</p>
+          <h1 class="br-display">오늘 하루가,<br>한 장의 그림</h1>
+          <p class="br-lead">평소처럼 PC를 쓰기만 하세요. 마우스가 지나간 길과 타자 리듬, 쓴 앱이 모여 그림이 돼요.</p>
+          <a class="br-btn get" href="https://github.com/Taruboy/tracelog/releases/latest">Windows용 내려받기</a>
+          <p class="br-caption">무료예요. Windows 10과 11(64비트)에서 쓸 수 있어요.</p>
+        </div>
+        <div class="br-window film">
+          <div class="br-window__bar">
+            <span class="br-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="br-window__url">하루가 그림이 되기까지</span>
+            <button class="br-icon-btn br-icon-btn--ghost" type="button" hidden></button>
+          </div>
+          <video src="media/intro.mp4" poster="media/intro.webp" width="1600" height="1000" muted loop playsinline preload="metadata" aria-label="PC를 쓰는 동안 움직임이 선으로 남고, 한 시간씩 칸에 모였다가 하루 포스터 한 장이 되는 영상"></video>
+        </div>
+      </div>
+    </section>
+
+    <section class="br-section" id="look">
+      <div class="br-wrap">
+        <div class="br-stack">
+          <div class="br-head">
+            <div class="br-head__copy">
+              <h2 class="br-title">지나간 하루를<br>다시 펼쳐 보세요</h2>
+              <p class="br-body">실제 앱에 예시 기록을 넣은 화면이에요.</p>
+            </div>
+          </div>
+          <div class="br-grid">
+            <article class="br-task">
+              <div class="br-task__in">
+                <div class="br-task__copy">
+                  <h3 class="br-title-sm">한 시간씩 크게</h3>
+                  <p class="br-body">칸을 누르면 크게 열려요. 아래 막대에서 언제 어떤 앱을 썼는지 볼 수 있어요.</p>
+                </div>
+                <div class="br-window film">
+                  <div class="br-window__bar">
+                    <span class="br-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span></span>
+                    <button class="br-icon-btn br-icon-btn--ghost" type="button" hidden></button>
+                  </div>
+                  <video src="media/hour.mp4" poster="media/hour.webp" width="1216" height="760" muted loop playsinline preload="none" aria-label="오전 9시 칸을 크게 열고 앱 막대를 훑어보는 영상"></video>
+                </div>
+              </div>
+            </article>
+            <article class="br-task">
+              <div class="br-task__in">
+                <div class="br-task__copy">
+                  <h3 class="br-title-sm">앱 하나만 골라서</h3>
+                  <p class="br-body">앱 이름을 누르면 그 앱에서 움직인 길만 남아요. 다시 누르면 모두 보여요.</p>
+                </div>
+                <div class="br-window film">
+                  <div class="br-window__bar">
+                    <span class="br-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                    <span></span>
+                    <button class="br-icon-btn br-icon-btn--ghost" type="button" hidden></button>
+                  </div>
+                  <video src="media/apps.mp4" poster="media/apps.webp" width="1216" height="760" muted loop playsinline preload="none" aria-label="앱 이름을 눌러 Chrome과 Code의 움직임만 차례로 보는 영상"></video>
+                </div>
+              </div>
+            </article>
+          </div>
+          <article class="br-task">
+            <div class="br-task__in">
+              <div class="br-task__copy">
+                <h3 class="br-title-sm">포스터로 간직하기</h3>
+                <p class="br-body">하루를 한 장에 겹쳐서 PNG로 저장해요. 화면에 맞는 16:10과 인쇄하기 좋은 A3가 있고, 밝은 종이와 어두운 화면 중에 골라요.</p>
+              </div>
+              <div class="posters">
+                <img src="media/a3-light.webp" width="900" height="1272" loading="lazy" alt="밝은 종이에 그린 12월 28일 포스터">
+                <img src="media/a3-dark.webp" width="900" height="1272" loading="lazy" alt="같은 날을 어두운 바탕에 그린 포스터">
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="br-space"></div>
+    <section class="br-section br-section--night" id="read" data-theme="dark">
+      <div class="br-wrap">
+        <div class="br-night">
+          <div class="br-night__head">
+            <h2 class="br-title-xl">손이 한 일이<br>모양으로 남아요</h2>
+            <p class="br-night__note">색은 그때 쓰던 앱의 아이콘에서 가져와요. 같은 자리를 자주 지나면 그만큼 진해져요.</p>
+          </div>
+          <div class="br-plates" tabindex="0" role="group" aria-label="그림 읽는 법">
+            <div>
+              <div class="br-plate"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M10 92C26 40 44 24 60 50" stroke-width="3"/><path d="M60 50c9 15 16 34 28 32" stroke-width="6"/><path d="M88 82c14-2 18-26 22-52" stroke-width="3"/></svg></div>
+              <h3 class="br-title-sm">선</h3>
+              <p class="br-small">마우스가 지나간 길.<br>느릴수록 굵어요.</p>
+            </div>
+            <div>
+              <div class="br-plate"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" aria-hidden="true"><circle cx="38" cy="60" r="8" fill="currentColor" stroke="none"/><circle cx="38" cy="60" r="24" stroke-width="3"/><path d="M92 42v36M74 60h36"/></svg></div>
+              <h3 class="br-title-sm">점과 십자</h3>
+              <p class="br-small">왼쪽 클릭은 점,<br>오른쪽 클릭은 십자.</p>
+            </div>
+            <div>
+              <div class="br-plate"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="M18 44v32M35 44v32M52 44v32M69 44v32M86 44v32M103 44v32"/></svg></div>
+              <h3 class="br-title-sm">빗금</h3>
+              <p class="br-small">스크롤.<br>굴린 만큼 이어져요.</p>
+            </div>
+            <div>
+              <div class="br-plate"><svg viewBox="0 0 120 120" fill="currentColor" aria-hidden="true"><circle cx="60" cy="58" r="5"/><circle cx="48" cy="50" r="4"/><circle cx="72" cy="66" r="4"/><circle cx="55" cy="74" r="4.5"/><circle cx="74" cy="46" r="4.5"/><circle cx="40" cy="66" r="3.5"/><circle cx="62" cy="36" r="3.5"/><circle cx="88" cy="58" r="3.5"/><circle cx="36" cy="42" r="3"/><circle cx="68" cy="88" r="3.5"/><circle cx="42" cy="88" r="3"/><circle cx="90" cy="80" r="3"/><circle cx="84" cy="30" r="3"/><circle cx="24" cy="60" r="3"/><circle cx="50" cy="22" r="2.5"/><circle cx="102" cy="44" r="2.5"/></svg></div>
+              <h3 class="br-title-sm">흩어진 점</h3>
+              <p class="br-small">몰아서 타자를<br>친 자리.</p>
+            </div>
+            <div>
+              <div class="br-plate"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><circle cx="60" cy="60" r="44"/></svg></div>
+              <h3 class="br-title-sm">빈 원</h3>
+              <p class="br-small">머문 자리.<br>오래 쉴수록 커요.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="br-space"></div>
+
+    <section class="br-section" id="privacy">
+      <div class="br-wrap">
+        <div class="br-stack">
+          <div class="br-head">
+            <div class="br-head__copy">
+              <h2 class="br-title">무슨 글을 쳤는지는<br>남기지 않아요</h2>
+              <p class="br-body">타자는 몇 번 쳤는지만 세요. 기록은 이 PC에만 있고, 인터넷으로 보내는 기능이 없어요.</p>
+            </div>
+          </div>
+          <div class="br-grid">
+            <div class="br-chat">
+              <h3 class="br-title-sm">기록해요</h3>
+              <ul class="facts">
+                <li><span class="br-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg></span>마우스가 지나간 자리와 클릭, 스크롤</li>
+                <li><span class="br-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg></span>3초마다 자판 구역별로 센 타자 수</li>
+                <li><span class="br-check"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 12.5l4 4 8-9"/></svg></span>쓴 앱의 파일 이름과 시각</li>
+              </ul>
+            </div>
+            <div class="br-chat">
+              <h3 class="br-title-sm">기록하지 않아요</h3>
+              <ul class="facts">
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>입력한 글자와 그 순서</li>
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>창 제목과 웹 주소</li>
+                <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>화면에 보이는 내용</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="br-section" id="faq">
+      <div class="br-wrap">
+        <div class="br-faq">
+          <div class="br-faq__side">
+            <h2 class="br-title">자주 묻는 질문</h2>
+            <div class="br-faq__more">
+              <p class="br-body">찾는 답이 없으면 GitHub에 남겨 주세요. 코드도 모두 볼 수 있어요.</p>
+              <a class="br-btn br-btn--small br-btn--line" href="https://github.com/Taruboy/tracelog/issues">질문 남기기</a>
+            </div>
+          </div>
+          <div class="br-faq__list">
+            <details open>
+              <summary>켜 두면 PC가 느려지나요?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+              <p class="br-body">평소에는 숫자만 모으고, 그림은 열어 볼 때만 그려요. 개발한 PC에서는 작업 관리자 기준으로 메모리를 1.3MB쯤 썼고, 마우스를 계속 움직여도 CPU는 0.03% 정도였어요.</p>
+            </details>
+            <details>
+              <summary>설치할 때 경고 창이 떠요<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+              <p class="br-body">아직 코드 서명을 하지 않아서 "Windows의 PC 보호" 창이 나와요. 추가 정보를 누르고 실행을 누르면 설치돼요.</p>
+            </details>
+            <details>
+              <summary>기록은 어디에 있고, 어떻게 지우나요?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+              <p class="br-body">트레이 메뉴의 데이터 폴더 열기를 누르면 날짜별 폴더가 보여요. 폴더를 지우면 그날 기록이 사라져요. 암호화하지 않으니 PC를 함께 쓴다면 알아 두세요.</p>
+            </details>
+            <details>
+              <summary>게임할 때도 그려지나요?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+              <p class="br-body">네. 커서를 숨기고 가두는 게임은 조준한 방향이 가운데에서 뻗는 선으로 남아요. 게임마다 커서를 다루는 방식이 달라 화면 가장자리가 진하게 나올 수도 있어요.</p>
+            </details>
+            <details>
+              <summary>맥에서도 쓸 수 있나요?<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
+              <p class="br-body">지금은 Windows 10과 11에서만 쓸 수 있어요.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="br-space"></div>
+  </main>
+
+  <footer class="br-foot">
+    <div class="br-foot__in">
+      <div class="br-foot__body">
+        <div class="br-foot__cta">
+          <h2 class="br-title-lg">오늘은 어떤<br>그림이 될까요?</h2>
+          <a class="br-btn br-btn--inverse" href="https://github.com/Taruboy/tracelog/releases/latest">Windows용 내려받기</a>
+        </div>
+        <div class="br-foot__cols">
+          <div class="br-foot__brand">
+            <a class="br-brand" href="./">TraceLog</a>
+            <p>PC에서 보낸 하루를<br>그림으로 남기는 앱</p>
+          </div>
+          <div>
+            <h3>앱</h3>
+            <ul>
+              <li><a href="https://github.com/Taruboy/tracelog/releases/latest">내려받기</a></li>
+              <li><a href="https://github.com/Taruboy/tracelog/blob/main/CHANGELOG.md">바뀐 점</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>코드</h3>
+            <ul>
+              <li><a href="https://github.com/Taruboy/tracelog">GitHub</a></li>
+              <li><a href="https://github.com/Taruboy/tracelog/issues">문제 알리기</a></li>
+            </ul>
+          </div>
+          <div>
+            <h3>라이선스</h3>
+            <ul>
+              <li><a href="https://github.com/Taruboy/tracelog/blob/main/LICENSE">MIT</a></li>
+              <li><a href="fonts/Pretendard-LICENSE.txt">Pretendard</a></li>
+              <li><a href="fonts/Inter-LICENSE.txt">Inter</a></li>
+            </ul>
+          </div>
+        </div>
+        <svg class="br-foot__mark" viewBox="0 0 1000 200" aria-hidden="true"><text x="500" y="222" text-anchor="middle" font-size="262" textLength="985" lengthAdjust="spacingAndGlyphs">TraceLog</text></svg>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

@@ -3,8 +3,10 @@ members = ["crates/core", "crates/daemon", "crates/viewer"]
 resolver = "3"
 
 [workspace.package]
-version = "0.3.1"
+version = "1.0.0"
 edition = "2024"
+license = "MIT"
+repository = "https://github.com/Taruboy/tracelog"
 publish = false
 
 [profile.release]

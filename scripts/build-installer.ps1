@@ -12,13 +12,16 @@ if (-not $makensis) {
 }
 if (-not $makensis) { throw 'NSIS 3의 makensis.exe를 찾지 못했습니다.' }
 
-cargo build --release --manifest-path "$root\Cargo.toml"
+# 배포 파일에 빌드한 사람의 폴더 경로가 남지 않게 한다. --config로 넘기면 .cargo/config.toml의 설정에 더해진다.
+$remap = "target.x86_64-pc-windows-msvc.rustflags=['--remap-path-prefix=$env:USERPROFILE=~', '--remap-path-prefix=$root=tracelog']"
+cargo build --release --config $remap --manifest-path "$root\Cargo.toml"
 if ($LASTEXITCODE) { throw '릴리스 빌드에 실패했습니다.' }
 
 # Windows에 기본으로 없는 런타임 DLL이 필요하면 깨끗한 PC에서 실행되지 않는다.
 foreach ($name in 'tracelog.exe', 'tracelog-viewer.exe') {
     $text = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes("$bin\$name"))
     if ($text -match '(?i)(vcruntime|msvcp)\d+\w*\.dll') { throw "$name 실행에 $($Matches[0])이 필요합니다." }
+    if ($text.Contains($env:USERPROFILE)) { throw "$name 안에 빌드 경로가 남아 있습니다." }
 }
 
 $version = (Get-Item "$bin\tracelog.exe").VersionInfo.ProductVersion
