@@ -14,7 +14,6 @@ body { margin: 0; }
 /* 소리 없이 되풀이되는 짧은 영상 */
 .film video { display: block; width: 100%; height: auto; }
 .film .br-window__bar { min-height: 3.75rem; padding-block: 8px; }
-.film .br-icon-btn { justify-self: end; }
 .hero .film { max-width: 72rem; margin-inline: auto; }
 .br-task .film { align-self: start; min-height: 0; }
 /* 앱 화면이 읽히도록 넓은 화면에서도 글 아래에 영상을 크게 둔다. */
@@ -27,6 +26,56 @@ body { margin: 0; }
 .facts li { display: grid; grid-template-columns: 1.125rem minmax(0, 1fr); gap: 10px; }
 .facts li > :first-child { margin-top: 3px; }
 .facts li > svg { color: var(--ink-muted); }
+
+/* 모든 영상을 한 번에 멈추고 재생하는 버튼. 늘 같은 자리에 있다. */
+.playback { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 9; min-height: 44px; border-color: var(--line-card); background: var(--surface); box-shadow: var(--shadow-window); color: var(--ink); }
+.playback:hover { background: var(--slot); }
+.playback[hidden] { display: none; }
+
+/* 그림 읽는 법: 앱과 같은 규칙으로 그린 선 하나. 설명은 모양 옆에 둔다. 자리는 그림 크기에 대한 비율이다. */
+.read { overflow: hidden; }
+.read .br-body { margin-top: 12px; max-width: 30rem; }
+.trace { position: relative; max-width: 34rem; margin-top: 32px; }
+.trace img { display: block; width: 100%; height: auto; }
+.trace li { position: absolute; top: var(--y); left: 46%; right: 5%; transform: translateY(-50%); }
+.trace h3 { font-size: 1.125rem; font-weight: 600; line-height: 1.35; }
+.trace p { color: var(--ink-body); font-size: 1rem; line-height: 1.5; }
+.trace li:nth-child(1) { --y: 8.5%; }
+.trace li:nth-child(2) { --y: 24%; }
+.trace li:nth-child(3) { --y: 38.9%; }
+.trace li:nth-child(4) { --y: 53%; }
+.trace li:nth-child(5) { --y: 66.1%; }
+.trace li:nth-child(6) { --y: 79.8%; }
+.trace li:nth-child(7) { --y: 92.6%; }
+@media (min-width: 60rem) {
+  .trace { max-width: 120rem; margin: 0 auto; }
+  .trace li { top: var(--y); left: var(--x); right: auto; width: 14%; transform: translateX(-50%); text-align: center; text-wrap: balance; }
+  .trace li:nth-child(even) { transform: translate(-50%, -100%); }
+  .trace li:nth-child(1) { --x: 9.3%; --y: 76%; }
+  .trace li:nth-child(2) { --x: 24.5%; --y: 27%; }
+  .trace li:nth-child(3) { --x: 40%; --y: 76%; }
+  .trace li:nth-child(4) { --x: 52%; --y: 27%; }
+  .trace li:nth-child(5) { --x: 66.7%; --y: 82%; }
+  .trace li:nth-child(6) { --x: 79.7%; --y: 27%; }
+  .trace li:nth-child(7) { --x: 91.3%; --y: 78%; }
+}
+
+/* 맺음: 어두운 포스터의 아랫부분. 바탕은 그림과 같은 색이라 경계가 보이지 않는다. */
+.foot { --page: #0D0E11; overflow: hidden; background: var(--page); color: var(--ink); }
+.foot__in { display: grid; max-width: 90rem; margin-inline: auto; padding: var(--br-section) var(--br-edge) calc(88px + env(safe-area-inset-bottom)); }
+.foot__start { position: relative; z-index: 1; display: grid; justify-items: start; gap: 28px; }
+.foot .br-btn--inverse { color: var(--page); }
+.foot__art { width: 100%; height: auto; margin-block: 24px; }
+.foot__day img { display: block; width: 100%; height: 20px; }
+.foot__day p { display: flex; justify-content: space-between; margin-top: 8px; color: var(--ink-muted); font-size: .875rem; }
+.foot__end { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; margin-top: 40px; }
+.foot__end ul { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.foot__end a { display: block; padding-block: 11px; color: var(--ink-body); font-size: .9375rem; text-decoration: none; }
+.foot__end a:hover { color: var(--ink); text-decoration: underline; }
+@media (min-width: 60rem) {
+  .foot__start { grid-area: 1 / 1; align-content: center; justify-self: start; }
+  .foot__art { grid-area: 1 / 1; justify-self: end; width: 68%; margin: 0 -4% 24px 0; }
+}
 
 /* 손가락으로 누를 때는 작은 버튼도 44px까지 받는다. */
 @media (pointer: coarse) {

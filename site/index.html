@@ -54,6 +54,8 @@
     <a class="br-btn br-btn--soft" href="https://github.com/Taruboy/tracelog">GitHub</a>
   </div>
 
+  <button class="br-btn playback" id="playback" type="button" hidden></button>
+
   <main id="main">
     <section class="br-section hero">
       <div class="br-wrap">
@@ -68,7 +70,6 @@
           <div class="br-window__bar">
             <span class="br-dots" aria-hidden="true"><i></i><i></i><i></i></span>
             <span class="br-window__url">하루가 그림이 되기까지</span>
-            <button class="br-icon-btn br-icon-btn--ghost" type="button" hidden></button>
           </div>
           <video src="media/intro.mp4" poster="media/intro.webp" width="1600" height="1000" muted loop playsinline preload="metadata" aria-label="PC를 쓰는 동안 움직임이 선으로 남고, 한 시간씩 칸에 모였다가 하루 포스터 한 장이 되는 영상"></video>
         </div>
@@ -95,7 +96,6 @@
                   <div class="br-window__bar">
                     <span class="br-dots" aria-hidden="true"><i></i><i></i><i></i></span>
                     <span></span>
-                    <button class="br-icon-btn br-icon-btn--ghost" type="button" hidden></button>
                   </div>
                   <video src="media/hour.mp4" poster="media/hour.webp" width="1216" height="760" muted loop playsinline preload="none" aria-label="오전 9시 칸을 크게 열고 앱 막대를 훑어보는 영상"></video>
                 </div>
@@ -111,7 +111,6 @@
                   <div class="br-window__bar">
                     <span class="br-dots" aria-hidden="true"><i></i><i></i><i></i></span>
                     <span></span>
-                    <button class="br-icon-btn br-icon-btn--ghost" type="button" hidden></button>
                   </div>
                   <video src="media/apps.mp4" poster="media/apps.webp" width="1216" height="760" muted loop playsinline preload="none" aria-label="앱 이름을 눌러 Chrome과 Code의 움직임만 차례로 보는 영상"></video>
                 </div>
@@ -134,45 +133,27 @@
       </div>
     </section>
 
-    <div class="br-space"></div>
-    <section class="br-section br-section--night" id="read" data-theme="dark">
+    <section class="br-section read" id="read">
       <div class="br-wrap">
-        <div class="br-night">
-          <div class="br-night__head">
-            <h2 class="br-title-xl">손이 한 일이<br>모양으로 남아요</h2>
-            <p class="br-night__note">색은 그때 쓰던 앱의 아이콘에서 가져와요. 같은 자리를 자주 지나면 그만큼 진해져요.</p>
-          </div>
-          <div class="br-plates" tabindex="0" role="group" aria-label="그림 읽는 법">
-            <div>
-              <div class="br-plate"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M10 92C26 40 44 24 60 50" stroke-width="3"/><path d="M60 50c9 15 16 34 28 32" stroke-width="6"/><path d="M88 82c14-2 18-26 22-52" stroke-width="3"/></svg></div>
-              <h3 class="br-title-sm">선</h3>
-              <p class="br-small">마우스가 지나간 길.<br>느릴수록 굵어요.</p>
-            </div>
-            <div>
-              <div class="br-plate"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" aria-hidden="true"><circle cx="38" cy="60" r="8" fill="currentColor" stroke="none"/><circle cx="38" cy="60" r="24" stroke-width="3"/><path d="M92 42v36M74 60h36"/></svg></div>
-              <h3 class="br-title-sm">점과 십자</h3>
-              <p class="br-small">왼쪽 클릭은 점,<br>오른쪽 클릭은 십자.</p>
-            </div>
-            <div>
-              <div class="br-plate"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" aria-hidden="true"><path d="M18 44v32M35 44v32M52 44v32M69 44v32M86 44v32M103 44v32"/></svg></div>
-              <h3 class="br-title-sm">빗금</h3>
-              <p class="br-small">스크롤.<br>굴린 만큼 이어져요.</p>
-            </div>
-            <div>
-              <div class="br-plate"><svg viewBox="0 0 120 120" fill="currentColor" aria-hidden="true"><circle cx="60" cy="58" r="5"/><circle cx="48" cy="50" r="4"/><circle cx="72" cy="66" r="4"/><circle cx="55" cy="74" r="4.5"/><circle cx="74" cy="46" r="4.5"/><circle cx="40" cy="66" r="3.5"/><circle cx="62" cy="36" r="3.5"/><circle cx="88" cy="58" r="3.5"/><circle cx="36" cy="42" r="3"/><circle cx="68" cy="88" r="3.5"/><circle cx="42" cy="88" r="3"/><circle cx="90" cy="80" r="3"/><circle cx="84" cy="30" r="3"/><circle cx="24" cy="60" r="3"/><circle cx="50" cy="22" r="2.5"/><circle cx="102" cy="44" r="2.5"/></svg></div>
-              <h3 class="br-title-sm">흩어진 점</h3>
-              <p class="br-small">몰아서 타자를<br>친 자리.</p>
-            </div>
-            <div>
-              <div class="br-plate"><svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4" aria-hidden="true"><circle cx="60" cy="60" r="44"/></svg></div>
-              <h3 class="br-title-sm">빈 원</h3>
-              <p class="br-small">머문 자리.<br>오래 쉴수록 커요.</p>
-            </div>
-          </div>
-        </div>
+        <h2 class="br-title-xl">선 하나를<br>따라가 보세요</h2>
+        <p class="br-body">움직이는 동안은 선이 되고, 무언가 할 때마다 그 자리에 모양이 남아요.</p>
+      </div>
+      <div class="trace">
+        <picture>
+          <source media="(min-width: 60rem)" srcset="media/trace.svg" width="1200" height="540">
+          <img src="media/trace-tall.svg" width="390" height="1080" alt="">
+        </picture>
+        <ol>
+          <li><h3>클릭</h3><p>누른 자리에 점이 찍혀요.</p></li>
+          <li><h3>움직임</h3><p>천천히 움직이면 굵고, 빠르면 가늘어요.</p></li>
+          <li><h3>스크롤</h3><p>굴린 만큼 빗금이 늘어서요.</p></li>
+          <li><h3>앱 바꾸기</h3><p>앱이 바뀌면 선의 색도 바뀌어요.</p></li>
+          <li><h3>타자</h3><p>몰아서 친 자리에 점이 흩어져요.</p></li>
+          <li><h3>오른쪽 클릭</h3><p>십자로 남아요.</p></li>
+          <li><h3>쉬는 시간</h3><p>오래 멈출수록 원이 커요.</p></li>
+        </ol>
       </div>
     </section>
-    <div class="br-space"></div>
 
     <section class="br-section" id="privacy">
       <div class="br-wrap">
@@ -240,45 +221,29 @@
         </div>
       </div>
     </section>
-    <div class="br-space"></div>
   </main>
 
-  <footer class="br-foot">
-    <div class="br-foot__in">
-      <div class="br-foot__body">
-        <div class="br-foot__cta">
-          <h2 class="br-title-lg">오늘은 어떤<br>그림이 될까요?</h2>
-          <a class="br-btn br-btn--inverse" href="https://github.com/Taruboy/tracelog/releases/latest">Windows용 내려받기</a>
-        </div>
-        <div class="br-foot__cols">
-          <div class="br-foot__brand">
-            <a class="br-brand" href="./">TraceLog</a>
-            <p>PC에서 보낸 하루를<br>그림으로 남기는 앱</p>
-          </div>
-          <div>
-            <h3>앱</h3>
-            <ul>
-              <li><a href="https://github.com/Taruboy/tracelog/releases/latest">내려받기</a></li>
-              <li><a href="https://github.com/Taruboy/tracelog/blob/main/CHANGELOG.md">바뀐 점</a></li>
-            </ul>
-          </div>
-          <div>
-            <h3>코드</h3>
-            <ul>
-              <li><a href="https://github.com/Taruboy/tracelog">GitHub</a></li>
-              <li><a href="https://github.com/Taruboy/tracelog/issues">문제 알리기</a></li>
-            </ul>
-          </div>
-          <div>
-            <h3>라이선스</h3>
-            <ul>
-              <li><a href="https://github.com/Taruboy/tracelog/blob/main/LICENSE">MIT</a></li>
-              <li><a href="fonts/Pretendard-LICENSE.txt">Pretendard</a></li>
-              <li><a href="fonts/Inter-LICENSE.txt">Inter</a></li>
-            </ul>
-          </div>
-        </div>
-        <svg class="br-foot__mark" viewBox="0 0 1000 200" aria-hidden="true"><text x="500" y="222" text-anchor="middle" font-size="262" textLength="985" lengthAdjust="spacingAndGlyphs">TraceLog</text></svg>
+  <footer class="foot" data-theme="dark">
+    <div class="foot__in">
+      <div class="foot__start">
+        <h2 class="br-title-xl">오늘 하루도<br>그려 볼까요?</h2>
+        <a class="br-btn br-btn--inverse" href="https://github.com/Taruboy/tracelog/releases/latest">Windows용 내려받기</a>
+      </div>
+      <img class="foot__art" src="media/day-dark.webp" width="1500" height="844" loading="lazy" alt="">
+      <div class="foot__day">
+        <img src="media/day.svg" width="2000" height="10" alt="">
+        <p><span>오전 9시</span><span>오후 11시</span></p>
+      </div>
+      <div class="foot__end">
+        <p class="br-brand">TraceLog</p>
+        <ul>
+          <li><a href="https://github.com/Taruboy/tracelog/blob/main/CHANGELOG.md">바뀐 점</a></li>
+          <li><a href="https://github.com/Taruboy/tracelog">GitHub</a></li>
+          <li><a href="https://github.com/Taruboy/tracelog/issues">문제 알리기</a></li>
+          <li><a href="https://github.com/Taruboy/tracelog/blob/main/LICENSE">MIT 라이선스</a></li>
+          <li><a href="fonts/Pretendard-LICENSE.txt">글꼴 Pretendard</a></li>
+          <li><a href="fonts/Inter-LICENSE.txt">글꼴 Inter</a></li>
+        </ul>
       </div>
     </div>
   </footer>
